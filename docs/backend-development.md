@@ -39,6 +39,34 @@ Generated files go under the Git-ignored `.artifacts/` directory: `make docs-bui
 
 The Dockerfile also has a non-root runtime target. It requires `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and `DATABASE_URL`; run migrations separately. Production ingress/TLS and managed storage remain deployment work. The local Compose credentials and settings are for development only.
 
+## Cross-site acceptance fixture
+
+Request `cross_site` in a catalog pytest test. It creates a synthetic catalog
+in the test database and writes its private PDF to pytest's temporary media
+root. It is not a seed command or a migration. Runtime and release images
+exclude pytest fixtures and test modules.
+
+Both `lab_site` and `network` publish the same `person`, `project` and
+`paper`. Only `lab_site` includes `area`. Only `network` includes `legacy`,
+even though that project carries a lab tag. Neither site should expose the
+newer project `draft` or the paper's private PDF.
+
+These expected outcomes describe one deployment, not built-in role defaults:
+
+| Django account | Allow | Deny |
+| --- | --- | --- |
+| `editor` | Edit and publish lab-owned records without a second reviewer | Edit or publish the partner-owned `legacy` project |
+| `publisher` | Publish `project` at existing destinations | Publish `paper`, add a destination or withdraw `project` |
+| `curator` | Feature or remove a published placement on `network` | Edit record bodies, expose drafts or curate `lab_site` |
+| `contributor` | Draft a linked profile bio or assigned `project` summary | Publish, change affiliations or edit `legacy` based on public credit |
+| `ungranted` | Sign in through a Django test session and read public data | Read drafts or make editorial changes |
+
+The fixture represents automatic approval with the same author and reviewer
+on a published revision. It does not implement a permission checker or a
+publication service. Tests verify the stored grants, placement queries and
+operations admin boundary. Exercise the matrix against the shared services
+as they become available.
+
 ## Model boundaries
 
 - `synthos.accounts` keeps login accounts separate from public profiles and records verified external identities by issuer and subject. `synthos.catalog` stores affiliations, research areas, projects and their contributors, ordered publication authors, media metadata, and source identifiers.
