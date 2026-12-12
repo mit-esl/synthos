@@ -11,6 +11,10 @@ from .release_metadata import check_message, generate
     [
         "feat(export): add snapshots (#42)\n\nChangelog: Download snapshots.",
         "ci: update the runner\n\nChangelog: skip",
+        "feat(api)!: split exports (#42)\n\nRefs #42\r\n\r\n"
+        "BREAKING-CHANGE: Clients must migrate to\r\nthe new endpoint.\r\n"
+        "Changelog: Download separate files for\r\neach site.\r\n"
+        "Co-authored-by: Example <test@example.invalid>\r\n",
         "fix(api)!: change status codes\n\n"
         "BREAKING-CHANGE: Accept the new status code.\n"
         "Changelog: The status code changed.\nChangelog: See the API guide.",
@@ -26,6 +30,12 @@ def test_accepts_conventional_title_and_trailers(message):
         ("Add snapshots\n\nChangelog: note", "Conventional Commit title"),
         ("feat: add snapshots\n\n- Changelog: note", "nonempty Changelog"),
         ("feat: add snapshots\n\nChangelog:", "nonempty Changelog"),
+        ("feat: add snapshots\n\nChangelog:\nempty", "nonempty Changelog"),
+        (
+            "feat: add snapshots\n\nChangelog: note\n\nBody",
+            "nonempty Changelog",
+        ),
+        ("feat: add snapshots\n\nBody\nChangelog: note", "nonempty Changelog"),
         (
             "feat: add snapshots\n\nChangelog: skip\nChangelog: note",
             "combined",
@@ -88,7 +98,10 @@ def test_calver_and_day_grouped_first_parent_changelog(tmp_path, monkeypatch):
         "feature",
         "-m",
         "feat(export): add snapshots\n\n"
-        "Changelog: Download a snapshot.\nChangelog: Show <approved> status.",
+        "Changelog: Ignore this earlier example.\n\n"
+        "Changelog: Download a snapshot\nfor each site.\n"
+        "Changelog: Show <approved>\nstatus.\n"
+        "Co-authored-by: Example <test@example.invalid>",
         when="2026-01-01T20:00:00-05:00",
     )
     git(
@@ -128,6 +141,9 @@ def test_calver_and_day_grouped_first_parent_changelog(tmp_path, monkeypatch):
     assert changelog.index("Download a snapshot") < changelog.index(
         "legacy snapshot"
     )
+    assert "Download a snapshot for each site." in changelog
     assert r"Show \<approved\> status." in changelog
+    assert "Co-authored-by" not in changelog
+    assert "Ignore this earlier example" not in changelog
     assert "draft feature commit" not in changelog
     assert "update the runner" not in changelog

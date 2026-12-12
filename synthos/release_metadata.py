@@ -10,16 +10,38 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 
-def _git(*args: str, input_text: str | None = None) -> str:
+def _git(*args: str) -> str:
     # Run Git without a shell.
     return subprocess.run(  # noqa: S603
         ["git", *args],  # noqa: S607
-        input=input_text,
         stdout=subprocess.PIPE,
         check=True,
         encoding="utf-8",
         errors="replace",
     ).stdout
+
+
+def _trailers(message: str) -> dict[str, list[str]]:
+    """Read the final paragraph, including GitHub's unindented wraps."""
+    trailers: dict[str, list[str]] = defaultdict(list)
+    paragraphs = re.split(
+        r"\n[ \t]*\n", message.replace("\r\n", "\n").rstrip()
+    )
+    if len(paragraphs) < 2:
+        return trailers
+
+    key = None
+    for line in paragraphs[-1].splitlines():
+        match = re.fullmatch(r"([\w-]+):(?:[ \t]+(.*))?", line)
+        if match:
+            key = match[1].casefold()
+            trailers[key].append((match[2] or "").strip())
+        elif key is None:
+            # A mention inside a paragraph is not a trailer block.
+            break
+        elif trailers[key][-1]:
+            trailers[key][-1] += " " + line.strip()
+    return trailers
 
 
 def check_message(message: str) -> None:
@@ -34,12 +56,7 @@ def check_message(message: str) -> None:
             "Use a Conventional Commit title: type(scope): summary."
         )
 
-    parsed = _git("interpret-trailers", "--parse", input_text=message)
-    trailers: dict[str, list[str]] = defaultdict(list)
-    for line in parsed.splitlines():
-        key, _, value = line.partition(":")
-        trailers[key.casefold()].append(value.strip())
-
+    trailers = _trailers(message)
     fragments = trailers["changelog"]
     if not fragments or not all(fragments):
         raise ValueError(
@@ -56,7 +73,8 @@ def check_message(message: str) -> None:
 
 
 def generate(ref: str, output: Path) -> str:
-    if _git("rev-parse", "--is-shallow-repository").strip() == "true":
+    shallow = _git("rev-parse", "--is-shallow-repository").strip()
+    if shallow == "true":
         raise ValueError(
             "Full Git history is required; run git fetch --unshallow."
         )
@@ -71,8 +89,7 @@ def generate(ref: str, output: Path) -> str:
             "--no-notes",
             "--no-show-signature",
             "-z",
-            "--format=%ct%x00%H%x00%s%x00"
-            "%(trailers:key=Changelog,valueonly,unfold,separator=%x0a)",
+            "--format=%ct%x00%H%x00%s%x00%B",
             sha.strip(),
             "--",
         )
@@ -84,14 +101,12 @@ def generate(ref: str, output: Path) -> str:
     commits = zip(
         fields[::4], fields[1::4], fields[2::4], fields[3::4], strict=True
     )
-    for offset, (timestamp, oid, subject, trailers) in enumerate(commits):
+    for offset, (timestamp, oid, subject, message) in enumerate(commits):
         day = datetime.fromtimestamp(int(timestamp), UTC).date()
         short = oid[:12]
         suffix = len(fields) // 4 - offset
         versions.append((short, oid, f"{day:%Y.%m.%d}.{suffix}"))
-        fragments = [
-            line.strip() for line in trailers.splitlines() if line.strip()
-        ]
+        fragments = [note for note in _trailers(message)["changelog"] if note]
         if fragments == ["skip"]:
             continue
         for text in fragments or [subject or "(no subject)"]:

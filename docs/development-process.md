@@ -58,7 +58,7 @@ Changelog: Editors can export an approved snapshot for each site.
 Changelog: Frontends must migrate off the legacy export URL.
 ```
 
-Run `make changelog` in a full clone to generate `.artifacts/release/changelog.md` and `.artifacts/release/version.txt` for the checked-out commit. To choose another ref, run `python3 -m synthos.release_metadata --ref main`. The changelog follows first-parent history, grouping notes by the UTC commit day, newest day first. It uses the commit subject for older commits without trailers. Never commit the generated files.
+Run `make changelog` in a full clone to generate `.artifacts/release/changelog.md` and `.artifacts/release/version.txt` for the checked-out commit. To choose another ref, run `python3 -m synthos.release_metadata --ref main`. The changelog follows first-parent history, grouping notes by the UTC commit day, newest day first. It rejoins continuation lines in the final trailer block, including unindented lines produced by GitHub’s squash merge. It uses the commit subject for older commits without trailers. Never commit the generated files.
 
 ## 5. Deliver each main commit
 
