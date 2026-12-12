@@ -62,16 +62,68 @@ These expected outcomes describe one deployment, not built-in role defaults:
 | `ungranted` | Sign in through a Django test session and read public data | Read drafts or make editorial changes |
 
 The fixture represents automatic approval with the same author and reviewer
-on a published revision. It does not implement a permission checker or a
-publication service. Tests verify the stored grants, placement queries and
-operations admin boundary. Exercise the matrix against the shared services
-as they become available.
+on a published revision. The authorization tests exercise the matrix against
+real grants and querysets. Approval and publication transactions are separate
+from these permission checks.
+
+## Scoped authorization
+
+`EditorialRole` is a deployment-defined permission bundle. All permissions
+start disabled. An `EditorialGrant` assigns a role to an account in one scope;
+the role key is an identifier, not a permission. Neither login, Django staff
+flags nor public credits confer editorial access. Operations admin remains
+superuser-only.
+
+Use `synthos.catalog.authorization.EditorialAccess(request.user)` in editorial
+services. Start each search, autocomplete or direct lookup with its filtered
+queryset. Do not reuse evaluated querysets across requests or serialize all
+fields and relations of a returned model.
+
+```python
+access = EditorialAccess(request.user)
+projects = access.records(Project, action="edit").filter(title__icontains=term)
+access.require_edit(Project, [project_id], changes.keys())
+```
+
+- `records()` defaults to `view` (edit or publish access). `edit`, `publish`
+  and `withdraw` are independent. Group grants match ownership, not tags;
+  shared grants match unowned records only. A named grant covers one record.
+- `require_edit` checks every ID and scalar field, rejecting the whole batch
+  on denial. Profile and project relationship scopes permit limited edits
+  only while a verified link or active assignment exists. `require_create`
+  takes a separate owner ID (`None` for shared records). For imports pass
+  `importing=True` to both checks: the owner scope needs both `edit` and
+  `import_records`, even if granted by different roles.
+- `require_links` checks the editable parent and each linked record, not
+  permission to change their bodies. Pass all affected IDs, including removals.
+  Check affiliations separately with `affiliations()` and
+  `require_affiliation_edit`; `edit_affiliations` applies only to that group's
+  rows, never the canonical profile. `files()` limits editorial downloads to
+  current, non-withdrawn attachments on accessible records.
+- `require_publish` checks publishing authority for the record and the selected
+  sites. Adding a destination needs `place` there. Omitting a site does not
+  withdraw it. `curatable_placements()` limits `curate` to already published
+  placements at the granted site. Neither site permission conveys body access.
+
+Pass validated primary keys and field names to checks, not raw request data.
+Recheck authorization inside the transaction before committing changes.
+The `require_*` methods raise `PermissionDenied`; they do not perform writes,
+validate payload values, approve revisions, or replace public projection rules.
+
+### Upgrading editorial grants
+
+Migration `catalog.0003` preserves grant targets and maps existing `editor`,
+`publisher` and `curator` keys to `edit`, `publish` and `curate` respectively.
+It seeds no roles on a fresh install. Existing code creating grants must pass
+an `EditorialRole` instance as `role` or its key as `role_id`. Before rolling
+back, back up the database and reconcile custom roles and grants with the old
+role/scope combinations. The migration refuses to discard custom definitions.
 
 ## Model boundaries
 
 - `synthos.accounts` keeps login accounts separate from public profiles and records verified external identities by issuer and subject. `synthos.catalog` stores affiliations, research areas, projects and their contributors, ordered publication authors, media metadata, and source identifiers.
 - One content identity anchors the typed catalog records, revisions, grants, and placements. Addressable models use native UUID keys and explicit prefixes for future API serialization. An empty owning group means shared editorial ownership, not a grant to all groups; public attribution and site placement are separate.
-- The catalog holds draft editorial data separately from the approved revision selected for each site. A draft does not move an existing placement. Revision snapshot creation, immutable approval, permission checks, and publication transactions still need workflow services before any editor or public APIs are enabled.
+- The catalog holds draft editorial data separately from the approved revision selected for each site. A draft does not move an existing placement. Revision snapshot creation, immutable approval and publication transactions still need workflow services that apply the scoped checks before any editor or public APIs are enabled.
 - Own-profile and assigned-project grants do not derive from names, email addresses, affiliation tags, or public project credits. The model stores verified profile links and separate project editing assignments. The scoped editor UI, REST exports, MCP, and build triggers are not enabled yet.
 
 ## Authentication
