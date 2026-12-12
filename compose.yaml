@@ -1,0 +1,54 @@
+x-app: &app
+  build:
+    context: .
+    target: development
+  environment: &app-env
+    DATABASE_URL: postgres://esl:esl-dev-only@esl-postgres:5432/esl
+    TEST_DATABASE_URL: postgres://esl:esl-dev-only@esl-postgres:5432/esl
+  volumes:
+    - .:/app
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *app
+    environment:
+      <<: *app-env
+      VIRTUAL_HOST: ${VIRTUAL_HOST:-esl-backend.local.stoppani.name}
+      VIRTUAL_PORT: "8000"
+    expose:
+      - "8000"
+    networks:
+      - default
+      - lb
+  test:
+    <<: *app
+    profiles: [tools]
+    command: ["pytest", "--ds=esl.settings.test"]
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: esl
+      POSTGRES_USER: esl
+      POSTGRES_PASSWORD: esl-dev-only
+    volumes:
+      - postgres:/var/lib/postgresql
+    networks:
+      default:
+        aliases:
+          - esl-postgres
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "esl", "-d", "esl"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+networks:
+  lb:
+    name: divio-local-lb
+    external: true
+
+volumes:
+  postgres:

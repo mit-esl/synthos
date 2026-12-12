@@ -1,0 +1,31 @@
+[project]
+site_name = "ESL / SERG Backend"
+site_description = "Planning brief, requirements, use cases, and migration plan for the shared content backend."
+docs_dir = "docs"
+site_dir = ".artifacts/site"
+
+nav = [
+  { "Project brief" = "index.md" },
+  { "Backend requirements" = "backend-requirements.md" },
+  { "Use cases and launch checks" = "use-cases.md" },
+  { "Sources and migration" = "source-findings.md" },
+  { "Backend development" = "backend-development.md" },
+]
+
+[project.theme]
+font = false
+features = ["navigation.footer", "navigation.top", "toc.follow"]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "red"
+accent = "red"
+toggle = { icon = "material/weather-night", name = "Switch to dark mode" }
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "red"
+accent = "red"
+toggle = { icon = "material/weather-sunny", name = "Switch to light mode" }

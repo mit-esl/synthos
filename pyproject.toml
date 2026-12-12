@@ -1,0 +1,47 @@
+[project]
+name = "esl-backend"
+version = "0.1.0"
+description = "Shared editorial backend for the ESL and SERG websites"
+requires-python = ">=3.13"
+dependencies = [
+    "dj-database-url>=3,<4",
+    "django>=6,<7",
+    "django-adminutils",
+    "psycopg[binary]>=3.2,<4",
+    "uvicorn>=0.34,<1",
+    "whitenoise[brotli]>=6.9,<7",
+]
+
+[dependency-groups]
+test = ["pytest", "pytest-django"]
+dev = [{ include-group = "test" }, "django-stubs>=6,<7", "ruff"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "esl.settings.test"
+addopts = "--reuse-db --strict-markers"
+testpaths = ["esl"]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 79
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["B", "C4", "DJ", "E", "F", "I", "PT", "RUF", "S", "SIM", "UP", "W"]
+# Django consumes these lists as declarative metadata.
+ignore = ["E501", "RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/test_*.py" = ["S101"]
+"esl/settings/development.py" = ["F403", "S105"]
+"esl/settings/production.py" = ["F403"]
+"esl/settings/test.py" = ["F403", "S105"]
+
+[tool.ruff.lint.flake8-pytest-style]
+fixture-parentheses = true
+
+[tool.ruff.lint.isort]
+section-order = ["future", "standard-library", "django", "third-party", "first-party", "local-folder"]
+
+[tool.ruff.lint.isort.sections]
+django = ["django"]

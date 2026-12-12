@@ -1,0 +1,45 @@
+# Local environment and deployment overrides
+.env
+.env.*
+!.env.example
+!.env.*.example
+.envrc.local
+/.secrets/
+/compose.override.yaml
+/compose.override.yml
+/docker-compose.override.yaml
+/docker-compose.override.yml
+*.key
+*.p12
+*.pfx
+
+# Generated artifacts and Django runtime data
+/.artifacts/
+/data/
+*.sqlite3
+*.sqlite3-*
+
+# Legacy build locations
+/staticfiles/
+/site/
+
+# Dependencies, build output, and tool caches
+/.venv/
+/node_modules/
+/build/
+/dist/
+*.egg-info/
+/.cache/
+/.pytest_cache/
+/.ruff_cache/
+/.mypy_cache/
+.coverage
+.coverage.*
+/htmlcov/
+__pycache__/
+*.py[cod]
+
+# Local editor and OS files
+*.swp
+*.swo
+.DS_Store

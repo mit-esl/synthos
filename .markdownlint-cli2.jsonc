@@ -1,0 +1,7 @@
+{
+  "globs": ["README.md", "docs/**/*.md"],
+  "config": {
+    // Keep paragraphs and tables readable in source diffs without hard wrapping.
+    "MD013": false
+  }
+}
