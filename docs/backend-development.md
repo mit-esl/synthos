@@ -1,6 +1,6 @@
 # Backend development
 
-The first Django slice defines the schema and database checks. Fresh installations start with an empty catalog. In the operations admin, create a research group for each independently managed group, lab or organization and a site for each destination. Use stable keys, public names and verified URLs. Existing installations retain their data. The Django admin is a **superuser-only bootstrap tool**, not the scoped editor interface.
+The first Django slice defines the schema and database checks. Fresh installations start with an empty catalog. In the operations admin, create a research group for each independently managed group, lab or organization and a site for each destination. Use stable keys, public names and verified URLs from the deployment. Keep site configuration and site-only content in the frontend repositories; do not check real bootstrap records or role assignments into this backend. Existing installations retain their data. The Django admin is a **superuser-only bootstrap tool**, not the scoped editor interface.
 
 For issues, branches, code review, and releases, see the [development process](development-process.md).
 
@@ -46,6 +46,8 @@ The Dockerfile also has a non-root runtime target. It requires `DJANGO_SECRET_KE
 - The catalog holds draft editorial data separately from the approved revision selected for each site. A draft does not move an existing placement. Revision snapshot creation, immutable approval, permission checks, and publication transactions still need workflow services before any editor or public APIs are enabled.
 - Own-profile and assigned-project grants do not derive from names, email addresses, affiliation tags, or public project credits. The model stores verified profile links and separate project editing assignments. The scoped editor UI, REST exports, MCP, and build triggers are not enabled yet.
 
-## Touchstone setup is not enabled
+## Authentication
 
-For deployments using Touchstone, ask MIT IS&T for a dedicated registration and verify the stable subject. Never reuse another service's metadata, certificates, credentials, or endpoints. The planned downstream Django integration is Authentik OIDC; do not treat proxy headers or an email match as a verified account link. This milestone stores identity links but does not implement the login flow.
+The launch path uses built-in Django authentication and sessions with administrator-provisioned accounts. The current operations admin already uses Django login and remains superuser-only. Scoped editing and account lifecycle checks must land before ordinary editors receive access. Do not enable self-registration or infer editorial grants from login.
+
+Touchstone and Authentik are deferred. The existing external identity model does not activate SSO. If a deployment adds Touchstone later, use a dedicated registration and a verified stable subject; never reuse another service's metadata, certificates or credentials.
