@@ -73,8 +73,7 @@ def test_scoped_grants_and_verified_relationships(cross_site):
         "user_id", "role", "scope", "group_id", "record_id", "site_id"
     )
     assert set(grants) == {
-        (c.editor.pk, "editor", "group", c.lab.pk, None, None),
-        (c.editor.pk, "publisher", "group", c.lab.pk, None, None),
+        (c.editor.pk, "lead", "group", c.lab.pk, None, None),
         (c.publisher.pk, "publisher", "record", None, c.project.pk, None),
         (c.curator.pk, "curator", "site", None, None, c.network.pk),
         (c.contributor.pk, "editor", "own_profile", None, None, None),

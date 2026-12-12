@@ -11,6 +11,7 @@ from .models import (
     Affiliation,
     ContentRevision,
     EditorialGrant,
+    EditorialRole,
     MediaAsset,
     Person,
     ProfileLink,
@@ -159,19 +160,30 @@ def cross_site(
     curator = User.objects.create_user(username="network-curator")
     contributor = User.objects.create_user(username="contributor")
     ungranted = User.objects.create_user(username="ungranted")
-    for role in (EditorialGrant.Role.EDITOR, EditorialGrant.Role.PUBLISHER):
-        EditorialGrant.objects.create(
-            user=editor, role=role, scope="group", group=lab
-        )
     EditorialGrant.objects.create(
-        user=publisher, role="publisher", scope="record", record=project
+        user=editor,
+        role=EditorialRole.objects.create(
+            key="lead", edit=True, publish=True, edit_affiliations=True
+        ),
+        scope="group",
+        group=lab,
     )
     EditorialGrant.objects.create(
-        user=curator, role="curator", scope="site", site=network
+        user=publisher,
+        role=EditorialRole.objects.create(key="publisher", publish=True),
+        scope="record",
+        record=project,
     )
+    EditorialGrant.objects.create(
+        user=curator,
+        role=EditorialRole.objects.create(key="curator", curate=True),
+        scope="site",
+        site=network,
+    )
+    draft_only = EditorialRole.objects.create(key="editor", edit=True)
     for scope in ("own_profile", "assigned_projects"):
         EditorialGrant.objects.create(
-            user=contributor, role="editor", scope=scope
+            user=contributor, role=draft_only, scope=scope
         )
     ProfileLink.objects.create(
         user=contributor, person=person, verified_by=admin_user

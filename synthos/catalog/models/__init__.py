@@ -1,4 +1,9 @@
-from .access import EditorialGrant, ProfileLink, ProjectEditingAssignment
+from .access import (
+    EditorialGrant,
+    EditorialRole,
+    ProfileLink,
+    ProjectEditingAssignment,
+)
 from .publications import Publication, PublicationAuthor
 from .publishing import (
     ContentImage,
@@ -23,6 +28,7 @@ __all__ = [
     "ContentRecord",
     "ContentRevision",
     "EditorialGrant",
+    "EditorialRole",
     "MediaAsset",
     "Person",
     "ProfileLink",

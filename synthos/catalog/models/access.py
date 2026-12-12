@@ -3,6 +3,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
+from synthos.resource_ids import ResourceIDField
+
 from .records import ContentRecord, Person, Project
 from .taxonomy import ResearchGroup, Site
 
@@ -75,12 +77,31 @@ class ProjectEditingAssignment(models.Model):
         return f"{self.project} · {self.user}"
 
 
-class EditorialGrant(models.Model):
-    class Role(models.TextChoices):
-        EDITOR = "editor", _("Editor")
-        PUBLISHER = "publisher", _("Publisher")
-        CURATOR = "curator", _("Site curator")
+class EditorialRole(models.Model):
+    """A deployment's permission bundle. The grant limits where it applies."""
 
+    id = ResourceIDField(_("identifier"), prefix="role")
+    key = models.SlugField(_("key"), unique=True)
+    edit = models.BooleanField(_("edit content"), default=False)
+    publish = models.BooleanField(_("publish content"), default=False)
+    withdraw = models.BooleanField(_("withdraw content"), default=False)
+    import_records = models.BooleanField(_("import records"), default=False)
+    edit_affiliations = models.BooleanField(
+        _("edit group affiliations"), default=False
+    )
+    place = models.BooleanField(_("add site placements"), default=False)
+    curate = models.BooleanField(_("curate published items"), default=False)
+
+    class Meta:
+        verbose_name = _("editorial role")
+        verbose_name_plural = _("editorial roles")
+        ordering = ["key"]
+
+    def __str__(self):
+        return self.key
+
+
+class EditorialGrant(models.Model):
     class Scope(models.TextChoices):
         GROUP = "group", _("Group")
         RECORD = "record", _("Named record")
@@ -95,7 +116,14 @@ class EditorialGrant(models.Model):
         related_name="editorial_grants",
         on_delete=models.CASCADE,
     )
-    role = models.CharField(_("role"), max_length=12, choices=Role.choices)
+    role = models.ForeignKey(
+        EditorialRole,
+        verbose_name=_("role"),
+        related_name="grants",
+        on_delete=models.PROTECT,
+        to_field="key",
+        db_column="role",
+    )
     scope = models.CharField(_("scope"), max_length=24, choices=Scope.choices)
     group = models.ForeignKey(
         ResearchGroup,
@@ -130,45 +158,35 @@ class EditorialGrant(models.Model):
             models.CheckConstraint(
                 condition=(
                     Q(
-                        role__in=["editor", "publisher"],
                         scope="group",
                         group__isnull=False,
                         record__isnull=True,
                         site__isnull=True,
                     )
                     | Q(
-                        role__in=["editor", "publisher"],
                         scope="record",
-                        record__isnull=False,
                         group__isnull=True,
+                        record__isnull=False,
                         site__isnull=True,
                     )
                     | Q(
-                        role="curator",
                         scope="site",
-                        site__isnull=False,
                         group__isnull=True,
                         record__isnull=True,
+                        site__isnull=False,
                     )
-                    | (
-                        Q(
-                            group__isnull=True,
-                            record__isnull=True,
-                            site__isnull=True,
-                        )
-                        & (
-                            Q(
-                                role__in=["editor", "publisher"],
-                                scope="umbrella",
-                            )
-                            | Q(
-                                role="editor",
-                                scope__in=["own_profile", "assigned_projects"],
-                            )
-                        )
+                    | Q(
+                        scope__in=[
+                            "umbrella",
+                            "own_profile",
+                            "assigned_projects",
+                        ],
+                        group__isnull=True,
+                        record__isnull=True,
+                        site__isnull=True,
                     )
                 ),
-                name="catalog_grant_valid_role_scope",
+                name="catalog_grant_valid_scope_target",
             ),
             *[
                 models.UniqueConstraint(

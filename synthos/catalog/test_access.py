@@ -4,7 +4,12 @@ from django.utils import timezone
 
 import pytest
 
-from .models import EditorialGrant, ProfileLink, ProjectEditingAssignment
+from .models import (
+    EditorialGrant,
+    EditorialRole,
+    ProfileLink,
+    ProjectEditingAssignment,
+)
 
 
 @pytest.fixture()
@@ -19,28 +24,39 @@ def test_scoped_grants_allow_editor_on_one_record_and_publisher_on_another(
     users, project, person
 ):
     contributor, _ = users
+    editor = EditorialRole.objects.create(key="writer", edit=True)
+    publisher = EditorialRole.objects.create(key="approver", publish=True)
     EditorialGrant.objects.create(
-        user=contributor, role="editor", scope="record", record=project
+        user=contributor, role=editor, scope="record", record=project
     )
     EditorialGrant.objects.create(
-        user=contributor, role="publisher", scope="record", record=person
+        user=contributor, role=publisher, scope="record", record=person
     )
-    assert contributor.editorial_grants.get(record=project).role == "editor"
-    assert contributor.editorial_grants.get(record=person).role == "publisher"
+    assert contributor.editorial_grants.get(record=project).role == editor
+    assert contributor.editorial_grants.get(record=person).role == publisher
 
 
 @pytest.mark.parametrize(
-    ("role", "scope"),
+    ("scope", "with_group"),
     [
-        ("publisher", "own_profile"),
-        ("publisher", "assigned_projects"),
-        ("editor", "group"),
-        ("curator", "record"),
+        ("group", False),
+        ("record", False),
+        ("site", False),
+        ("record", True),
+        ("own_profile", True),
+        ("assigned_projects", True),
+        ("unknown", False),
     ],
 )
-def test_database_rejects_invalid_grant_combinations(users, role, scope):
+def test_database_rejects_invalid_grant_targets(users, lab, scope, with_group):
+    role = EditorialRole.objects.create(key="writer", edit=True)
     with pytest.raises(IntegrityError), transaction.atomic():
-        EditorialGrant.objects.create(user=users[0], role=role, scope=scope)
+        EditorialGrant.objects.create(
+            user=users[0],
+            role=role,
+            scope=scope,
+            group=lab if with_group else None,
+        )
 
 
 def test_profile_link_is_explicit_and_unique(users, person):
@@ -93,7 +109,10 @@ def test_staff_editor_without_superuser_cannot_use_bootstrap_admin(
     contributor.is_staff = True
     contributor.save(update_fields=["is_staff"])
     EditorialGrant.objects.create(
-        user=contributor, role="editor", scope="record", record=project
+        user=contributor,
+        role=EditorialRole.objects.create(key="writer", edit=True),
+        scope="record",
+        record=project,
     )
     client.force_login(contributor)
     response = client.get(reverse("admin:catalog_project_changelist"))
