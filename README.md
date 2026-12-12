@@ -30,3 +30,7 @@ The Markdown source lives in `docs/` and [Zensical](https://zensical.org/) is co
 | `make docs-lint` | Lint repository Markdown, including `docs/` and GitHub templates. |
 | `make docs-build` | Check internal links and generate the static site in `.artifacts/site/` in strict mode. |
 | `make docs-check` | Run the linter and strict build together. |
+
+## License
+
+Synthos is distributed under the [MIT License](LICENSE). Third-party dependencies retain their own licenses.

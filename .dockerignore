@@ -1,5 +1,6 @@
 *
 !Dockerfile
+!LICENSE
 !manage.py
 !pyproject.toml
 !uv.lock
