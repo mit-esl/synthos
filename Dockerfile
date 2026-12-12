@@ -18,14 +18,14 @@ FROM base AS development
 RUN apt-get update && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-install-project
-COPY manage.py ./
+COPY LICENSE manage.py ./
 COPY synthos ./synthos
 ENV DJANGO_SETTINGS_MODULE=synthos.settings.development
 CMD ["uvicorn", "synthos.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--reload"]
 
 FROM base AS build
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-install-project
-COPY manage.py ./
+COPY LICENSE manage.py ./
 COPY synthos ./synthos
 # collectstatic validates the settings but never connects to PostgreSQL.
 RUN DJANGO_SETTINGS_MODULE=synthos.settings.production \
@@ -43,7 +43,7 @@ RUN groupadd --system app && useradd --system --gid app --no-create-home app \
     && install -d -o app -g app /app/data/media
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build /app/synthos ./synthos
-COPY --from=build /app/manage.py ./
+COPY --from=build /app/LICENSE /app/manage.py ./
 COPY --from=build /app/.artifacts/staticfiles ./.artifacts/staticfiles
 USER app
 EXPOSE 8000
