@@ -26,7 +26,7 @@ CMD ["uvicorn", "synthos.asgi:application", "--host", "0.0.0.0", "--port", "8000
 FROM base AS build
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-install-project
 COPY LICENSE manage.py ./
-COPY synthos ./synthos
+COPY --exclude=**/conftest.py --exclude=**/test_*.py synthos ./synthos
 # collectstatic validates the settings but never connects to PostgreSQL.
 RUN DJANGO_SETTINGS_MODULE=synthos.settings.production \
     DJANGO_SECRET_KEY=build-only DJANGO_ALLOWED_HOSTS=localhost \
