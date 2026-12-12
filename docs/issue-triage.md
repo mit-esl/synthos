@@ -1,8 +1,8 @@
 # Issues and labels
 
-**A useful issue is enough.** Explain who needs what, why it matters and how to verify the result. For a bug, include a reproduction, the actual result and the expected result. A single sentence can be enough. Don't wait for triage to start work. Types, fields, labels, milestones, dependencies and use cases are optional, not CI inputs or release requirements.
+**A useful issue is enough.** Explain who needs what, why it matters and how to verify the result. For a bug, include a reproduction, the actual result and the expected result. A single sentence can be enough. [Claim the issue and set it to In progress](development-process.md#claim-the-issue) before starting. You don't need to wait for optional triage: type, priority, effort, dates, labels, milestones, dependencies and use cases are not required.
 
-Example: “Filtering the directory by two groups lists a shared member twice. Show one entry with both affiliations, and add a regression test.” That can go straight to a `fix/<number>-deduplicate-members` branch and a `fix(catalog): list shared members once` PR. See the [development process](development-process.md) for checks, trailers and delivery.
+Example: “Filtering the directory by two groups lists a shared member twice. Show one entry with both affiliations, and add a regression test.” Once claimed, that can go straight to a `fix/<number>-deduplicate-members` branch and a `fix(catalog): list shared members once` PR. See the [development process](development-process.md) for checks, trailers and delivery.
 
 ## Native GitHub types and fields
 

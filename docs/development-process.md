@@ -1,6 +1,6 @@
 # Development process
 
-**Routine change:** Open an issue describing the problem and a way to verify the result. Branch from `main`, make the change, run checks and open a PR that links the issue. Squash merge after review. CI publishes a versioned image; deploy that image by digest through the environment's rollout process and verify it. A merge is not proof that a deployment succeeded.
+**Routine change:** Open an issue describing the problem and a way to verify the result. Claim it, branch from `main`, make the change, run checks and open a PR that links the issue. Squash merge after review. CI publishes a versioned image; deploy that image by digest through the environment's rollout process and verify it. A merge is not proof that a deployment succeeded.
 
 No milestone, label, new use case, release PR or manual version bump is required. See [issues and labels](issue-triage.md) for optional triage and the initial launch plan. This repository owns the Django backend and its docs. Link frontend work only when a site needs to change.
 
@@ -8,7 +8,17 @@ No milestone, label, new use case, release PR or manual version bump is required
 
 - Open a GitHub issue before starting a feature, fix, or maintenance change. Describe the outcome or bug, acceptance criteria, and any migration, privacy, or deployment risk. For bugs, include reproduction steps and expected vs. actual behavior.
 - Keep an issue small enough to review. Split large initiatives when necessary; add a milestone only if it helps coordinate them. Don't put secrets, unpublished drafts, production data, or personal identifiers in issues, screenshots, or fixtures. Report suspected security issues privately to the maintainers.
-- Assign or claim the issue before work begins so parallel contributors don't duplicate effort.
+
+### Claim the issue
+
+Before branching or coding, check the issue on GitHub. Claiming work is separate from optional triage.
+
+1. Identify the person doing the work. If you're working directly, assign yourself. An agent assigns the **requesting user**, not a bot or service account. Use `gh api user --jq .login` to check the active account. If it is unclear which login represents the user, ask first.
+2. Read the current assignees, open/closed state, native status, blockers and linked PRs **before either update**. If another person is assigned (even alongside you), the issue is blocked, closed, in review or already has a PR under review, pause. Report the issue number and conflict and ask whether to coordinate, resume or leave it alone. Do not remove assignees, reopen the issue or move it backward without direction.
+3. For an open, available issue in **Backlog** or **Ready**, assign the user and set the native issue status to **In progress**. Do not add a status label or require a project board. If already assigned to that user, change only the status. If already in progress with that user, continue without an update. If in progress without a clear owner, ask first.
+4. Verify both values on GitHub. If you cannot inspect or update the issue, or the result differs from what you expected, stop and ask for guidance. Report any partial update rather than overwriting a concurrent change.
+
+This is a start-of-work check, not a reason to move an issue back to **In progress** every time someone responds to PR feedback.
 
 ## 2. Branch and commit
 
