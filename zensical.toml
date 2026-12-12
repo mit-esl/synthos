@@ -1,5 +1,5 @@
 [project]
-site_name = "ESL / SERG Backend"
+site_name = "Synthos"
 site_description = "Planning brief, requirements, use cases, and migration plan for the shared content backend."
 docs_dir = "docs"
 site_dir = ".artifacts/site"
@@ -10,6 +10,7 @@ nav = [
   { "Use cases and launch checks" = "use-cases.md" },
   { "Sources and migration" = "source-findings.md" },
   { "Backend development" = "backend-development.md" },
+  { "Development process" = "development-process.md" },
 ]
 
 [project.theme]

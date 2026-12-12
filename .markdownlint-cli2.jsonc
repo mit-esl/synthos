@@ -1,5 +1,5 @@
 {
-  "globs": ["README.md", "docs/**/*.md"],
+  "globs": ["*.md", "docs/**/*.md", ".github/**/*.md"],
   "config": {
     // Keep paragraphs and tables readable in source diffs without hard wrapping.
     "MD013": false

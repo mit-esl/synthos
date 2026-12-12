@@ -4,8 +4,8 @@ from django.utils.translation import gettext_lazy as _
 
 
 class OperationsAdminSite(AdminSite):
-    site_header = _("ESL backend operations")
-    site_title = _("ESL backend")
+    site_header = _("Synthos operations")
+    site_title = _("Synthos")
 
     def has_permission(self, request):
         return super().has_permission(request) and bool(
@@ -14,4 +14,4 @@ class OperationsAdminSite(AdminSite):
 
 
 class OperationsAdminConfig(AdminConfig):
-    default_site = "esl.ops_admin.OperationsAdminSite"
+    default_site = "synthos.ops_admin.OperationsAdminSite"

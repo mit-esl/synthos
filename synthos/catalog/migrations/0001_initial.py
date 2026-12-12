@@ -8,8 +8,8 @@ import django.db.models.functions.text
 from django.conf import settings
 from django.db import migrations, models
 
-import esl.catalog.models.taxonomy
-import esl.resource_ids
+import synthos.catalog.models.taxonomy
+import synthos.resource_ids
 
 
 class Migration(migrations.Migration):
@@ -25,7 +25,7 @@ class Migration(migrations.Migration):
             fields=[
                 (
                     "id",
-                    esl.resource_ids.ResourceIDField(
+                    synthos.resource_ids.ResourceIDField(
                         default=uuid.uuid4,
                         editable=False,
                         prefix="entry",
@@ -64,7 +64,7 @@ class Migration(migrations.Migration):
             fields=[
                 (
                     "id",
-                    esl.resource_ids.ResourceIDField(
+                    synthos.resource_ids.ResourceIDField(
                         default=uuid.uuid4,
                         editable=False,
                         prefix="asset",
@@ -89,7 +89,7 @@ class Migration(migrations.Migration):
                     "file",
                     models.FileField(
                         max_length=255,
-                        upload_to=esl.catalog.models.taxonomy.media_upload_path,
+                        upload_to=synthos.catalog.models.taxonomy.media_upload_path,
                         verbose_name="file",
                     ),
                 ),
@@ -134,7 +134,7 @@ class Migration(migrations.Migration):
             fields=[
                 (
                     "id",
-                    esl.resource_ids.ResourceIDField(
+                    synthos.resource_ids.ResourceIDField(
                         default=uuid.uuid4,
                         editable=False,
                         prefix="group",
@@ -170,7 +170,7 @@ class Migration(migrations.Migration):
             fields=[
                 (
                     "id",
-                    esl.resource_ids.ResourceIDField(
+                    synthos.resource_ids.ResourceIDField(
                         default=uuid.uuid4,
                         editable=False,
                         prefix="site",
@@ -525,7 +525,7 @@ class Migration(migrations.Migration):
             fields=[
                 (
                     "id",
-                    esl.resource_ids.ResourceIDField(
+                    synthos.resource_ids.ResourceIDField(
                         default=uuid.uuid4,
                         editable=False,
                         prefix="revision",

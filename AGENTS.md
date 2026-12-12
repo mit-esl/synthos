@@ -1,0 +1,23 @@
+# Agent instructions
+
+This repository contains the shared Django backend and its Zensical documentation. The ESL and SERG SvelteKit frontends are separate projects. Read the [development process](docs/development-process.md) and [local setup](docs/backend-development.md) before changing the backend.
+
+## GitHub workflow
+
+- Tie changes to a GitHub issue with a clear outcome and acceptance criteria. Work on one branch per issue or independently reviewable slice: `<type>/<issue>-<kebab-summary>`, for example `feat/42-site-export` or `fix/105-scope-leak`.
+- Start from a current `main`; never commit directly to protected `main`. Keep unfamiliar uncommitted changes intact. If the issue number is missing, don't invent one; get the issue or maintainer approval for an exception before branching.
+- Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commits and PR titles. Use `Closes #42` in a PR that completes the issue, or `Refs #42` for a partial change. Preserve `Changelog:` trailers in the final squash message; see the development process for their syntax. Versions and the day-grouped changelog are generated from Git with `make changelog`, not committed.
+- Non-maintainer PRs need maintainer approval. Maintainers may merge their own PRs once the required checks pass and review conversations are resolved. Use GitHub squash merges only; never fast-forward or rebase-merge to `main`.
+- Do not open GitHub issues or PRs, push, merge, tag, release, or change repository settings without explicit authorization.
+
+## Backend conventions
+
+- Use the uv lockfile, the Ruff rule baseline (79 characters), and pytest with pytest-django. Keep behavioral tests and fixtures in the owning app; cover denied access as well as successful actions.
+- Give externally addressable models an explicit UUID-backed `ResourceIDField` prefix. Use translatable Django labels, explicit `related_name` values, and list-valued admin options. Use `adminutils.ModelAdmin` for catalog admin pages. Do not bypass scoped authorization by exposing the bootstrap admin to ordinary editors.
+- Generate migrations with `python manage.py makemigrations`; commit them with the models and tests. Do not edit migrations already applied outside local development. Review data migrations for safe upgrades, rollback, and deployment order.
+- Use synthetic test data. Do not commit secrets, private drafts, production data, database files, or built artifacts. Use `.artifacts/` for generated outputs.
+
+## Before handing off
+
+- Run `make backend-check docs-check` with a disposable PostgreSQL instance. With Compose, run `docker compose run --rm test` for pytest and `make lint docs-check` on the host; check migration drift separately.
+- Report which checks passed, what was not run, and any migration, compatibility, or operational follow-up. Keep user-facing docs aligned with the change; don't hand-edit generated release metadata in normal PRs.

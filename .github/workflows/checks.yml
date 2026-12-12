@@ -1,0 +1,123 @@
+name: Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  commit-message:
+    name: Commit message
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate PR title and body
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m synthos.release_metadata --check-pr < "$GITHUB_EVENT_PATH"
+      - name: Validate the landed commit
+        if: github.event_name == 'push'
+        run: python3 -m synthos.release_metadata --check-commit
+
+  backend:
+    name: Backend (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: esl
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: esl
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U esl -d esl"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up uv (v10.4.2)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: latest-known
+          require-checksums: true
+          python-version: "3.14"
+      - name: Check Django and test on PostgreSQL
+        env:
+          POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: |
+          url="postgres://esl:ci-only@127.0.0.1:$POSTGRES_PORT/esl"
+          export DATABASE_URL="$url" TEST_DATABASE_URL="$url"
+          make backend-check
+          uv run --locked python manage.py migrate --noinput
+
+  docs:
+    name: Docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up uv (v10.4.2)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: latest-known
+          require-checksums: true
+          python-version: "3.14"
+      - name: Set up Node.js (v7.2.0 action)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - run: make docs-check
+
+  publish:
+    name: Publish versioned image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [commit-message, backend, docs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: publish-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Generate release metadata
+        run: make release-metadata
+      - name: Sign in to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" --password-stdin
+      - name: Build and push the release image
+        shell: bash
+        run: |
+          version=$(<.artifacts/release/version.txt)
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          source_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          docker buildx build --target release --push \
+            --build-context release-info=.artifacts/release \
+            --label "org.opencontainers.image.version=$version" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$source_url" \
+            --tag "$image:$version" .

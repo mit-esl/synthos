@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 
 import pytest
 
-from esl.resource_ids import decode_resource_id, encode_resource_id
+from synthos.resource_ids import decode_resource_id, encode_resource_id
 
 from .models import (
     Affiliation,

@@ -7,7 +7,9 @@ from django.core.management import execute_from_command_line
 
 
 def main() -> None:
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "esl.settings.development")
+    os.environ.setdefault(
+        "DJANGO_SETTINGS_MODULE", "synthos.settings.development"
+    )
     execute_from_command_line(sys.argv)
 
 

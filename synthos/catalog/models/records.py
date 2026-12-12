@@ -7,7 +7,7 @@ from django.db import models
 from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
-from esl.resource_ids import ResourceIDField
+from synthos.resource_ids import ResourceIDField
 
 
 class ContentRecord(models.Model):

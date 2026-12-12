@@ -1,4 +1,4 @@
-# ESL / SERG shared content backend
+# Synthos — shared publishing backend for ESL and SERG
 
 **Status:** Discovery brief for review · 12 December 2026
 
@@ -16,7 +16,7 @@ Build one publishing backend that the four research groups can use, and launch i
 
 **First release:** Publish approved people and affiliations, research areas, projects, publications, and their relationships. Support selected items and directory/catalog views, editorial draft and review (including editing one's own profile and assigned projects with explicit grants), Touchstone login for staff, legacy redirects, and repeatable imports. Ship a personal MCP pilot that can read permitted content and propose bounded draft changes; humans review and publish in the CMS. Keep SERG course descriptions and the initial news block in the frontend unless the editors need to update them independently of a deploy. Keep contact links static; the ESL prototype's simulated form is not a launch commitment.
 
-**Repository boundary:** This directory is for the backend, including data migrations, editorial UI, REST/OpenAPI, MCP adapter, import tools, test fixtures, and deployment/runbooks. The frontend repositories can live separately under the existing GitHub organizations: `esl-web` under [mit-esl](https://github.com/mit-esl) and `serg-web` under [mit-serg](https://github.com/mit-serg) are suggested names. The GitHub home for the shared backend is still to be decided. The frontends' only required integration is the published API contract; they do not import backend code, read its database, or deploy in lockstep. Either can own its redirect rules at the web edge. The backend keeps import provenance and stable identifiers so those rules can be generated or checked.
+**Repository boundary:** This directory is for the backend, including data migrations, editorial UI, REST/OpenAPI, MCP adapter, import tools, test fixtures, and deployment/runbooks. The frontend repositories can live separately under the existing GitHub organizations: `esl-web` under [mit-esl](https://github.com/mit-esl) and `serg-web` under [mit-serg](https://github.com/mit-serg) are suggested names. The shared backend lives in [mit-esl/synthos](https://github.com/mit-esl/synthos). The frontends' only required integration is the published API contract; they do not import backend code, read its database, or deploy in lockstep. Either can own its redirect rules at the web edge. The backend keeps import provenance and stable identifiers so those rules can be generated or checked.
 
 ## Static-first frontend delivery
 

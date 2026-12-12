@@ -3,5 +3,5 @@ from django.utils.translation import gettext_lazy as _
 
 
 class AccountsConfig(AppConfig):
-    name = "esl.accounts"
+    name = "synthos.accounts"
     verbose_name = _("Editorial accounts")

@@ -3,7 +3,7 @@
 !manage.py
 !pyproject.toml
 !uv.lock
-!esl/
-!esl/**
+!synthos/
+!synthos/**
 **/__pycache__/
 **/*.py[cod]

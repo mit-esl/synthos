@@ -2,9 +2,8 @@ import os
 
 from django.core.exceptions import ImproperlyConfigured
 
-import dj_database_url
-
 from .base import *
+from .database import postgres_database
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 ALLOWED_HOSTS = [
@@ -16,7 +15,7 @@ if not ALLOWED_HOSTS:
     raise ImproperlyConfigured(
         "DJANGO_ALLOWED_HOSTS must name the backend host"
     )
-DATABASES = {"default": dj_database_url.parse(os.environ["DATABASE_URL"])}
+DATABASES = {"default": postgres_database("DATABASE_URL")}
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 STORAGES = {

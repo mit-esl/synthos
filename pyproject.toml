@@ -1,6 +1,7 @@
 [project]
-name = "esl-backend"
-version = "0.1.0"
+name = "synthos"
+# This is a virtual uv project, not a distributable Python package.
+dynamic = ["version"]
 description = "Shared editorial backend for the ESL and SERG websites"
 requires-python = ">=3.13"
 dependencies = [
@@ -15,11 +16,12 @@ dependencies = [
 [dependency-groups]
 test = ["pytest", "pytest-django"]
 dev = [{ include-group = "test" }, "django-stubs>=6,<7", "ruff"]
+docs = ["zensical==0.1.6"]
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "esl.settings.test"
+DJANGO_SETTINGS_MODULE = "synthos.settings.test"
 addopts = "--reuse-db --strict-markers"
-testpaths = ["esl"]
+testpaths = ["synthos"]
 python_files = ["test_*.py"]
 
 [tool.ruff]
@@ -27,20 +29,21 @@ line-length = 79
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["B", "C4", "DJ", "E", "F", "I", "PT", "RUF", "S", "SIM", "UP", "W"]
+select = ["B", "C4", "DJ", "E", "F", "I", "PERF", "PGH", "PIE", "PT", "RUF", "S", "SIM", "UP", "W"]
 # Django consumes these lists as declarative metadata.
 ignore = ["E501", "RUF012"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/test_*.py" = ["S101"]
-"esl/settings/development.py" = ["F403", "S105"]
-"esl/settings/production.py" = ["F403"]
-"esl/settings/test.py" = ["F403", "S105"]
+"synthos/settings/development.py" = ["F403", "S105"]
+"synthos/settings/production.py" = ["F403"]
+"synthos/settings/test.py" = ["F403", "S105"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
 
 [tool.ruff.lint.isort]
+known-first-party = ["synthos"]
 section-order = ["future", "standard-library", "django", "third-party", "first-party", "local-folder"]
 
 [tool.ruff.lint.isort.sections]

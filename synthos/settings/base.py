@@ -3,15 +3,15 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 INSTALLED_APPS = [
-    "esl.ops_admin.OperationsAdminConfig",
+    "synthos.ops_admin.OperationsAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "adminutils",
-    "esl.accounts.apps.AccountsConfig",
-    "esl.catalog.apps.CatalogConfig",
+    "synthos.accounts.apps.AccountsConfig",
+    "synthos.catalog.apps.CatalogConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -23,8 +23,8 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
-ROOT_URLCONF = "esl.urls"
-ASGI_APPLICATION = "esl.asgi.application"
+ROOT_URLCONF = "synthos.urls"
+ASGI_APPLICATION = "synthos.asgi.application"
 AUTH_USER_MODEL = "accounts.User"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": f"django.contrib.auth.password_validation.{validator}"}

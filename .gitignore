@@ -16,12 +16,6 @@
 # Generated artifacts and Django runtime data
 /.artifacts/
 /data/
-*.sqlite3
-*.sqlite3-*
-
-# Legacy build locations
-/staticfiles/
-/site/
 
 # Dependencies, build output, and tool caches
 /.venv/

@@ -16,7 +16,7 @@ services:
     <<: *app
     environment:
       <<: *app-env
-      VIRTUAL_HOST: ${VIRTUAL_HOST:-esl-backend.local.stoppani.name}
+      VIRTUAL_HOST: ${VIRTUAL_HOST:-synthos.local.stoppani.name}
       VIRTUAL_PORT: "8000"
     expose:
       - "8000"
@@ -26,7 +26,7 @@ services:
   test:
     <<: *app
     profiles: [tools]
-    command: ["pytest", "--ds=esl.settings.test"]
+    command: ["pytest", "--ds=synthos.settings.test"]
   db:
     image: postgres:18-alpine
     environment:

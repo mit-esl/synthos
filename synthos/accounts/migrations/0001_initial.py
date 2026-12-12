@@ -9,7 +9,7 @@ import django.utils.timezone
 from django.conf import settings
 from django.db import migrations, models
 
-import esl.resource_ids
+import synthos.resource_ids
 
 
 class Migration(migrations.Migration):
@@ -101,7 +101,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "id",
-                    esl.resource_ids.ResourceIDField(
+                    synthos.resource_ids.ResourceIDField(
                         default=uuid.uuid4,
                         editable=False,
                         prefix="user",

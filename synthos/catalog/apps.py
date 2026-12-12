@@ -3,5 +3,5 @@ from django.utils.translation import gettext_lazy as _
 
 
 class CatalogConfig(AppConfig):
-    name = "esl.catalog"
+    name = "synthos.catalog"
     verbose_name = _("Research catalog")

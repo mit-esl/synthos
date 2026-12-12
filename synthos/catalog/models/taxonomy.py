@@ -4,7 +4,7 @@ from uuid import uuid4
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from esl.resource_ids import ResourceIDField
+from synthos.resource_ids import ResourceIDField
 
 
 class ResearchGroup(models.Model):
