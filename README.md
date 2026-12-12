@@ -1,16 +1,16 @@
-# Synthos — shared publishing backend for ESL and SERG
+# Synthos
 
-Start with the [project brief](docs/index.md). The [backend requirements](docs/backend-requirements.md), [use cases and launch checks](docs/use-cases.md), and [sources and migration plan](docs/source-findings.md) make up the rest of the documentation site.
+Synthos is a Django backend for groups, labs and organizations that share an editorial catalog. The goal is to maintain each record once and publish approved revisions to independently managed websites.
 
-Backend repository: [mit-esl/synthos](https://github.com/mit-esl/synthos). GitHub organizations: [mit-esl](https://github.com/mit-esl) for ESL and [mit-serg](https://github.com/mit-serg) for SERG.
+See the [project brief](docs/index.md), [backend requirements](docs/backend-requirements.md), [use cases and launch checks](docs/use-cases.md), and [migration plan](docs/source-findings.md).
 
 ## Contribute
 
-Start with the [development process](docs/development-process.md) for issues, branches, reviews, and releases. Run `make changelog` to generate a day-grouped changelog from Git. See [agent instructions](AGENTS.md) for coding agents.
+Start with a short issue and a way to verify the outcome. See the [development process](docs/development-process.md) and [optional issue labels](docs/issue-triage.md). Run `make changelog` to generate a day-grouped changelog from Git. See [agent instructions](AGENTS.md) for coding agents.
 
 ## Run the backend
 
-With Docker Compose and the shared local proxy running:
+With Docker Compose and the shared local proxy running, copy `.env.example` to `.env` if needed and set `VIRTUAL_HOST` to your development hostname:
 
 ```bash
 docker compose run --rm --build web python manage.py migrate
@@ -18,7 +18,7 @@ docker compose run --rm web python manage.py createsuperuser
 docker compose up web
 ```
 
-Open <https://synthos.local.stoppani.name/admin/> for the superuser-only bootstrap admin. See the [backend development guide](docs/backend-development.md) for tests or to run directly against PostgreSQL without Docker.
+Open `https://<VIRTUAL_HOST>/admin/` for the superuser-only bootstrap admin. See the [backend development guide](docs/backend-development.md) for tests or to run directly against PostgreSQL without Docker.
 
 ## Work on the docs
 

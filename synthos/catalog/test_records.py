@@ -17,28 +17,23 @@ from .models import (
     Publication,
     PublicationAuthor,
     ResearchArea,
-    ResearchGroup,
+    Site,
     SourceRecord,
 )
 
 
-def test_seed_distinguishes_sites_and_groups(serg, sites):
-    assert set(sites) == {"esl", "serg"}
-    assert set(ResearchGroup.objects.values_list("key", flat=True)) == {
-        "architecture",
-        "safety",
-        "serg",
-        "seari",
-    }
+def test_sites_and_groups_can_share_a_key(lab):
+    site = Site.objects.create(key=lab.key, name="Partner portal")
+    assert site.key == lab.key
+    assert site.name != lab.name
 
 
-def test_a_person_has_one_identity_across_affiliations(person, serg):
-    other = ResearchGroup.objects.get(key="architecture")
+def test_a_person_has_one_identity_across_affiliations(person, lab, partner):
     person.affiliations.create(
-        group=serg, category=Affiliation.Category.FACULTY
+        group=lab, category=Affiliation.Category.FACULTY
     )
     person.affiliations.create(
-        group=other, category=Affiliation.Category.AFFILIATE
+        group=partner, category=Affiliation.Category.AFFILIATE
     )
     person.affiliations.create(
         external_organization="Other institution",
@@ -46,7 +41,7 @@ def test_a_person_has_one_identity_across_affiliations(person, serg):
     )
 
     assert person.affiliations.count() == 3
-    assert person.owning_group == serg
+    assert person.owning_group == lab
     assert ContentRecord.objects.filter(pk=person.pk, person=person).exists()
     assert isinstance(person.pk, UUID)
     assert (
@@ -61,20 +56,18 @@ def test_a_person_has_one_identity_across_affiliations(person, serg):
     ("start", "end"),
     [(date(2025, 5, 1), date(2024, 5, 1)), (None, date(2024, 5, 1))],
 )
-def test_affiliations_validate_dates_and_organization(
-    person, serg, start, end
-):
+def test_affiliations_validate_dates_and_organization(person, lab, start, end):
     if start is None:
         affiliation = Affiliation(
             person=person,
-            group=serg,
+            group=lab,
             external_organization="Must not be a second organization",
             category=Affiliation.Category.AFFILIATE,
         )
     else:
         affiliation = Affiliation(
             person=person,
-            group=serg,
+            group=lab,
             category=Affiliation.Category.AFFILIATE,
             starts_on=start,
             ends_on=end,
@@ -97,28 +90,27 @@ def test_project_date_and_year_must_agree(project):
     assert "start_year" in error.value.message_dict
 
 
-def test_project_and_publication_link_to_a_shared_research_area(project, serg):
+def test_project_and_publication_link_to_a_shared_research_area(
+    project, lab, partner
+):
     area = ResearchArea.objects.create(
-        slug="research-area", title="Research area", owning_group=serg
+        slug="research-area", title="Research area", owning_group=lab
     )
     publication = Publication.objects.create(
         slug="shared-publication",
         title="Shared publication",
         kind=Publication.Kind.REPORT,
         year=2025,
-        owning_group=serg,
+        owning_group=lab,
     )
     project.areas.add(area)
     publication.areas.add(area)
     publication.projects.add(project)
-    publication.groups.add(serg, ResearchGroup.objects.get(key="architecture"))
+    publication.groups.add(lab, partner)
 
     assert Project.objects.get(areas=area) == project
     assert project.publications.get() == publication
-    assert set(publication.groups.values_list("key", flat=True)) == {
-        "architecture",
-        "serg",
-    }
+    assert set(publication.groups.all()) == {lab, partner}
 
 
 def test_citation_order_and_names_survive_profile_changes(person):

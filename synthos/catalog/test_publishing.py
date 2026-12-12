@@ -29,9 +29,9 @@ def test_drafts_do_not_change_existing_site_placements(
 ):
     revision = approve(project, 1, reviewer)
     SitePlacement.objects.create(
-        record=project, site=sites["esl"], published_revision=revision
+        record=project, site=sites["network"], published_revision=revision
     )
-    SitePlacement.objects.create(record=project, site=sites["serg"])
+    SitePlacement.objects.create(record=project, site=sites["lab"])
     draft = ContentRevision.objects.create(
         record=project,
         number=2,
@@ -40,7 +40,7 @@ def test_drafts_do_not_change_existing_site_placements(
     )
 
     placement = SitePlacement.objects.all().published().get(record=project)
-    assert placement.site == sites["esl"]
+    assert placement.site == sites["network"]
     assert placement.published_revision == revision
     assert placement.published_revision_id != draft.pk
 
@@ -54,7 +54,7 @@ def test_placement_validation_rejects_draft_and_unrelated_revision(
     wrong_record = approve(person, 1, reviewer)
     for revision in [draft, wrong_record]:
         placement = SitePlacement(
-            record=project, site=sites["esl"], published_revision=revision
+            record=project, site=sites["network"], published_revision=revision
         )
         with pytest.raises(ValidationError) as error:
             placement.full_clean()
@@ -85,11 +85,11 @@ def test_site_placement_is_unique_and_can_feature_only_published_records(
 ):
     with pytest.raises(IntegrityError), transaction.atomic():
         SitePlacement.objects.create(
-            record=project, site=sites["esl"], featured_position=1
+            record=project, site=sites["network"], featured_position=1
         )
     revision = approve(project, 1, reviewer)
     SitePlacement.objects.create(
-        record=project, site=sites["esl"], published_revision=revision
+        record=project, site=sites["network"], published_revision=revision
     )
     with pytest.raises(IntegrityError), transaction.atomic():
-        SitePlacement.objects.create(record=project, site=sites["esl"])
+        SitePlacement.objects.create(record=project, site=sites["network"])
