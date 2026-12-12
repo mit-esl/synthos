@@ -1,18 +1,13 @@
 ---
 name: Bug report
-about: Report a reproducible problem with the ESL/SERG backend or documentation
+about: Report a reproducible problem in Synthos
+type: Bug
 ---
 
-# Bug report
+# How to reproduce
 
-## Reproduction
+<!-- Include relevant steps and environment. Leave out secrets and personal data. -->
 
-<!-- Include the affected version/environment and steps. Do not include secrets or personal data. -->
+## Expected and actual behavior
 
-## Expected behavior
-
-## Actual behavior
-
-## Acceptance criteria
-
-- [ ] <!-- Describe how to verify the fix. -->
+<!-- What should have happened, and what happened instead? -->

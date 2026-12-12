@@ -3,8 +3,10 @@ x-app: &app
     context: .
     target: development
   environment: &app-env
-    DATABASE_URL: postgres://esl:esl-dev-only@esl-postgres:5432/esl
-    TEST_DATABASE_URL: postgres://esl:esl-dev-only@esl-postgres:5432/esl
+    DATABASE_URL: &db-url "postgres://${POSTGRES_USER:-synthos}:\
+      ${POSTGRES_PASSWORD:-synthos-dev-only}@synthos-postgres:5432/\
+      ${POSTGRES_DB:-synthos}"
+    TEST_DATABASE_URL: *db-url
   volumes:
     - .:/app
   depends_on:
@@ -16,7 +18,7 @@ services:
     <<: *app
     environment:
       <<: *app-env
-      VIRTUAL_HOST: ${VIRTUAL_HOST:-synthos.local.stoppani.name}
+      VIRTUAL_HOST: ${VIRTUAL_HOST:-synthos.localhost}
       VIRTUAL_PORT: "8000"
     expose:
       - "8000"
@@ -30,17 +32,17 @@ services:
   db:
     image: postgres:18-alpine
     environment:
-      POSTGRES_DB: esl
-      POSTGRES_USER: esl
-      POSTGRES_PASSWORD: esl-dev-only
+      POSTGRES_DB: ${POSTGRES_DB:-synthos}
+      POSTGRES_USER: ${POSTGRES_USER:-synthos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-synthos-dev-only}
     volumes:
       - postgres:/var/lib/postgresql
     networks:
       default:
         aliases:
-          - esl-postgres
+          - synthos-postgres
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "esl", "-d", "esl"]
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 2s
       timeout: 3s
       retries: 15

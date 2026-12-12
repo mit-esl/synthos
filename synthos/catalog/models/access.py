@@ -85,7 +85,7 @@ class EditorialGrant(models.Model):
         GROUP = "group", _("Group")
         RECORD = "record", _("Named record")
         SITE = "site", _("Site")
-        UMBRELLA = "umbrella", _("ESL umbrella")
+        UMBRELLA = "umbrella", _("Shared editorial team")
         OWN_PROFILE = "own_profile", _("Own profile")
         ASSIGNED_PROJECTS = "assigned_projects", _("Assigned projects")
 

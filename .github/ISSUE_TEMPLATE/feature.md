@@ -1,18 +1,12 @@
 ---
 name: Feature or maintenance
-about: Propose a scoped change to the ESL/SERG backend or documentation
+about: Suggest an improvement to Synthos or its documentation
 ---
 
-# Proposed change
+# What should change?
 
-## Outcome
+<!-- Who needs it and why? -->
 
-<!-- What should be possible after this change, and why? -->
+## How to verify
 
-## Acceptance criteria
-
-- [ ] <!-- Describe a concrete result someone can verify. -->
-
-## Dependencies and risks
-
-<!-- Link related issues and note migration, privacy, or deployment impact. -->
+<!-- Describe a result someone can check. Link dependencies only if useful. -->

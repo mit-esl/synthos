@@ -1,26 +1,13 @@
-# Pull request
-
-<!-- Use a Conventional Commit title, e.g. feat(export): add site snapshots. -->
-
-## Issue
+# Summary
 
 Closes #ISSUE
 
-<!-- Replace ISSUE with its number. Use Refs instead if the work is partial. -->
-
-## Summary
-
-<!-- Explain what changed and why. -->
+<!-- Use Refs for partial work. Explain the change and any rollout risks. -->
 
 ## Verification
 
-- [ ] I ran the backend checks on PostgreSQL and `make docs-check`, or explained what I could not run.
-- [ ] I updated the docs where needed and wrote the changelog trailers below.
+<!-- What did you test? Mention any checks you couldn't run. -->
 
-## Rollout and risks
-
-<!-- Note migrations, API or frontend changes, deployment order, and rollback. Write "None" if not applicable. -->
-
-<!-- Leave this trailer block last. Add one Changelog: line per notable change, or write Changelog: skip. For breaking changes, add a BREAKING-CHANGE: trailer. -->
+<!-- End with Changelog: <note> per change, or Changelog: skip. For ! titles add BREAKING-CHANGE: <impact and migration> to the same block. -->
 
 Changelog:

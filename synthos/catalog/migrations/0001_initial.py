@@ -661,7 +661,7 @@ class Migration(migrations.Migration):
             name="owning_group",
             field=models.ForeignKey(
                 blank=True,
-                help_text="Leave empty for content managed by the ESL umbrella.",
+                help_text="Leave empty for content managed by the shared editorial team.",
                 null=True,
                 on_delete=django.db.models.deletion.PROTECT,
                 related_name="owned_records",
@@ -700,7 +700,7 @@ class Migration(migrations.Migration):
                             ("group", "Group"),
                             ("record", "Named record"),
                             ("site", "Site"),
-                            ("umbrella", "ESL umbrella"),
+                            ("umbrella", "Shared editorial team"),
                             ("own_profile", "Own profile"),
                             ("assigned_projects", "Assigned projects"),
                         ],

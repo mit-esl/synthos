@@ -2,7 +2,7 @@
 name = "synthos"
 # This is a virtual uv project, not a distributable Python package.
 dynamic = ["version"]
-description = "Shared editorial backend for the ESL and SERG websites"
+description = "Shared publishing backend for group, lab and organization websites"
 requires-python = ">=3.13"
 dependencies = [
     "dj-database-url>=3,<4",
