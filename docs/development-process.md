@@ -37,9 +37,10 @@ Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `typ
 Run `make backend-check docs-check` against a development PostgreSQL instance. If using Compose, run `make lint docs-check` on the host, `docker compose run --rm test` for pytest, and `docker compose run --rm test python manage.py makemigrations --check --dry-run` to check migration drift. See [local setup](backend-development.md) for environment variables. Exercise migration upgrades from the previous schema when existing data is affected.
 
 - Target `main`. In the PR body, use `Closes #42` only when the PR satisfies the issue; use `Refs #42` for partial work. [Use `OWNER/REPO#42` for an issue in another repository](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
+- Assign the PR to its author, including for drafts. Copy the primary issue’s milestone if it has one; otherwise leave the PR milestone blank. Do not create a milestone just for the PR. With the GitHub CLI, use `gh pr create --assignee @me` and add `--milestone "<title>"` only when applicable. Verify the result with `gh pr view --json author,assignees,milestone`. If the primary issue is unclear or existing values conflict, ask before changing them.
 - Summarize the change and why it was made. List the checks run, release-note impact, and any API compatibility, migration, rollout, or rollback considerations. Link other PRs if they need coordinated deployment. Open a draft PR for work that is not ready to merge.
 - Non-maintainer PRs need approval from a maintainer. Maintainers can merge their own PRs without a second reviewer. Everyone must pass **Commit message**, **Backend (PostgreSQL)**, and **Docs**, and resolve review conversations.
-- Use GitHub's squash merge with the PR title and description, preserving the trailers. Delete the branch afterward. No fast-forward or rebase merges to `main`: a feature branch's commits must not be replayed onto `main`. Squashing creates one new commit for the PR.
+- Use GitHub's squash merge with the PR title and description, preserving the trailers. GitHub automatically deletes the merged remote branch. No fast-forward or rebase merges to `main`: a feature branch's commits must not be replayed onto `main`. Squashing creates one new commit for the PR.
 
 ## 4. Supply changelog fragments
 
@@ -69,7 +70,7 @@ To look up a version, run `make changelog` and open `.artifacts/release/versions
 
 ## GitHub repository setup
 
-Use `main` as the default branch. Enable squash merges only, choose **Pull request title and description** as the default squash message, and auto-delete merged branches. Configure two [rulesets for `main`](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) after CI checks are available:
+Use `main` as the default branch. Enable squash merges only, choose **Pull request title and description** as the default squash message, and auto-delete merged branches. Where the repository plan supports them, configure two [rulesets for `main`](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) after CI checks are available:
 
 1. **Always required:** Require a PR, passing **Commit message**, **Backend (PostgreSQL)**, and **Docs** checks, and resolved review conversations. Block force pushes and branch deletion. Do not grant maintainers bypass on this ruleset.
 2. **Maintainer approval:** Add a `.github/CODEOWNERS` rule covering `*` with the actual GitHub maintainer team, which must have write access. Require a Code Owner review. Give only that team **For pull requests only** bypass on this second ruleset so it can self-merge without disabling the checks.
