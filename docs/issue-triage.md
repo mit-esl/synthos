@@ -1,22 +1,26 @@
 # Issues and labels
 
-**A useful issue is enough.** Explain who needs what, why it matters and how to verify the result. For a bug, include a reproduction, the actual result and the expected result. A single sentence can be enough. Don't wait for triage to start work. Labels, milestones, dependencies and use cases are optional, not CI inputs or release requirements.
+**A useful issue is enough.** Explain who needs what, why it matters and how to verify the result. For a bug, include a reproduction, the actual result and the expected result. A single sentence can be enough. Don't wait for triage to start work. Types, fields, labels, milestones, dependencies and use cases are optional, not CI inputs or release requirements.
 
 Example: “Filtering the directory by two groups lists a shared member twice. Show one entry with both affiliations, and add a regression test.” That can go straight to a `fix/<number>-deduplicate-members` branch and a `fix(catalog): list shared members once` PR. See the [development process](development-process.md) for checks, trailers and delivery.
 
-## When to use labels
+## Native GitHub types and fields
 
-Choose a **type** if it helps someone find the work. Add an **area** if ownership would otherwise be unclear. A priority or an external coordination label is useful only if it changes what someone does next. Anyone triaging an issue, including an agent, should preserve the reporter's intent; ask rather than guessing about urgency or ownership. Don't duplicate the same classification with GitHub's stock `bug` or `enhancement` labels.
+Use GitHub’s **Type** for the nature of the issue and **Priority** for urgency. Don’t duplicate them with labels. The bug template selects **Bug**; the general template leaves the type open. For a spike, state the question to answer. For an acceptance task, describe the evidence needed. Both use **Task**.
 
-| Type | Use for | Likely commit or PR type |
+| Issue type | Use for | Likely commit or PR type |
 | --- | --- | --- |
-| `type:feature` | New behavior for an editor, consumer or operator | `feat` |
-| `type:bug` | Existing behavior fails an expectation | `fix` |
-| `type:chore` | Maintenance, tooling, documentation or cleanup | `chore`, `build`, `ci`, `docs` or `refactor` |
-| `type:spike` | Answer a specific question; record a decision, evidence and next step | Often `docs`; a decision in the issue may need no commit |
-| `type:acceptance` | Verify a scenario across components and attach evidence | `test` for automated coverage, `docs` for a runbook, or no commit |
+| Feature | New behavior for an editor, consumer or operator | `feat` |
+| Bug | Existing behavior fails an expectation | `fix` |
+| Task | Maintenance, tooling, documentation, investigation or acceptance checks | `chore`, `build`, `ci`, `docs`, `refactor` or `test`; a decision or sign-off may need no commit |
 
 The issue describes **why**; the commit describes **what changed**. For example, a bug may involve a `test` commit before the `fix` commit. Choose the squash title for the overall change. A useful area can become the optional Conventional Commit scope, as in `fix(api): exclude withdrawn files`. No label dictates the title, changelog or version.
+
+Leave **Priority** unset unless it affects scheduling. Use **Urgent** for an active incident such as exposure, outage or data loss (escalate immediately and privately), **High** for critical blockers or next-up work, **Medium** for normal planned work, and **Low** for deferrable improvements. An unset priority does not mean Low. Priority is visible only to organization members; explain any handoff or deadline in the issue for other collaborators. **Effort**, **Start date** and **Target date** are optional.
+
+## Labels for routing and coordination
+
+Add an area when it helps identify the affected subsystem. Ask rather than guessing about ownership or urgency.
 
 | Area | Use for |
 | --- | --- |
@@ -31,8 +35,6 @@ The issue describes **why**; the commit describes **what changed**. For example,
 | `area:infrastructure` | GitHub, runtime, observability and backups |
 | `area:preview` | Private visual previews |
 | `area:mcp` | Personal agent connections and tools |
-
-Use at most one priority: `priority:P0` for an active incident such as exposure, outage or data loss (escalate immediately and privately); `priority:P1` for a critical blocker or next-up work; `priority:P2` for normal planned work; `priority:P3` for deferrable improvements. No priority is fine. An unlabeled issue is not automatically low priority.
 
 Use `external:mit` for institutional services or policy decisions, `external:frontend` for a site maintainer or consumer contract, and `external:steward` for content-owner decisions. Say what is needed and from whom in the issue. These labels don't necessarily mean the work is blocked. If a specific issue prevents completion, use GitHub's **Blocked by** relationship. Remove a coordination label when the handoff is complete.
 

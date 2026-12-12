@@ -1,7 +1,7 @@
 ---
 name: Bug report
 about: Report a reproducible problem in Synthos
-labels: "type:bug"
+type: Bug
 ---
 
 # How to reproduce
