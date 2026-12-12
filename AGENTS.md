@@ -1,14 +1,15 @@
 # Agent instructions
 
-This repository contains the shared Django backend and its Zensical documentation. The ESL and SERG SvelteKit frontends are separate projects. Read the [development process](docs/development-process.md) and [local setup](docs/backend-development.md) before changing the backend.
+This repository contains the shared Django backend and its Zensical documentation. Groups, labs and organizations share the catalog; each site has its own frontend. Never hard-code deployment identities, hosts or seed data. Read the [development process](docs/development-process.md) and [local setup](docs/backend-development.md) before changing the backend.
 
 ## GitHub workflow
 
-- Tie changes to a GitHub issue with a clear outcome and acceptance criteria. Work on one branch per issue or independently reviewable slice: `<type>/<issue>-<kebab-summary>`, for example `feat/42-site-export` or `fix/105-scope-leak`.
+- Start with the issue and a verifiable outcome. Labels, milestones, use cases and dependency links are optional. See the [triage guide](docs/issue-triage.md) when they help. Do not invent metadata or require a milestone for routine work. Work on one branch per issue or independently reviewable slice: `<type>/<issue>-<kebab-summary>`, for example `feat/42-site-export` or `fix/105-scope-leak`.
 - Start from a current `main`; never commit directly to protected `main`. Keep unfamiliar uncommitted changes intact. If the issue number is missing, don't invent one; get the issue or maintainer approval for an exception before branching.
 - Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commits and PR titles. Use `Closes #42` in a PR that completes the issue, or `Refs #42` for a partial change. Preserve `Changelog:` trailers in the final squash message; see the development process for their syntax. Versions and the day-grouped changelog are generated from Git with `make changelog`, not committed.
 - Non-maintainer PRs need maintainer approval. Maintainers may merge their own PRs once the required checks pass and review conversations are resolved. Use GitHub squash merges only; never fast-forward or rebase-merge to `main`.
-- Do not open GitHub issues or PRs, push, merge, tag, release, or change repository settings without explicit authorization.
+- As you work, commit each coherent, tested change and push it to the matching issue branch on `origin` without waiting for separate approval. Verify the branch and review the staged diff first. Use `git push -u origin HEAD` for the first push and `git push` thereafter. Never push directly to `main`. If the branch is missing an issue number, the upstream differs, or a push is rejected, stop and ask rather than force-pushing.
+- Opening issues or PRs, merging, tagging, releasing, and changing repository settings still require explicit authorization.
 
 ## Backend conventions
 

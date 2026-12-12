@@ -1,11 +1,13 @@
 # Development process
 
-GitHub is the source of truth for work, review, and releases. This repository owns the Django backend and its docs; changes that affect either frontend should link the corresponding frontend issue or pull request.
+**Routine change:** Open an issue describing the problem and a way to verify the result. Branch from `main`, make the change, run checks and open a PR that links the issue. Squash merge after review. CI publishes a versioned image; deploy that image by digest through the environment's rollout process and verify it. A merge is not proof that a deployment succeeded.
+
+No milestone, label, new use case, release PR or manual version bump is required. See [issues and labels](issue-triage.md) for optional triage and the initial launch plan. This repository owns the Django backend and its docs. Link frontend work only when a site needs to change.
 
 ## 1. Start with an issue
 
 - Open a GitHub issue before starting a feature, fix, or maintenance change. Describe the outcome or bug, acceptance criteria, and any migration, privacy, or deployment risk. For bugs, include reproduction steps and expected vs. actual behavior.
-- Keep an issue small enough to review. Break larger initiatives into linked issues and use milestones to track release scope. Don't put secrets, unpublished drafts, production data, or personal identifiers in issues, screenshots, or fixtures. Report suspected security issues privately to the maintainers.
+- Keep an issue small enough to review. Split large initiatives when necessary; add a milestone only if it helps coordinate them. Don't put secrets, unpublished drafts, production data, or personal identifiers in issues, screenshots, or fixtures. Report suspected security issues privately to the maintainers.
 - Assign or claim the issue before work begins so parallel contributors don't duplicate effort.
 
 ## 2. Branch and commit
@@ -51,13 +53,13 @@ Run `make changelog` in a full clone to generate `.artifacts/release/changelog.m
 
 Versions use [Calendar Versioning](https://calver.org/): `YYYY.MM.DD.N`, where the date is the commit's UTC committer date and `N` is its first-parent commit count. For example, the 73rd commit could be `2026.12.12.73`. Multiple commits on the same day have different suffixes, and rerunning the same commit gives the same version. There is no source version bump or release PR.
 
-After CI passes for a push to `main`, Actions builds and publishes `ghcr.io/<owner>/<repo>:<version>`. It does not create Git tags or GitHub Releases. The image records the source commit in its OCI revision label and ships the same files generated locally by `make changelog`, under `/app/.artifacts/release/`. A rerun can republish the same container tag, so deploy by digest when the exact image matters. The pipeline publishes an image, not a deployment; coordinate API changes with both frontend owners and document migration, smoke checks, and rollback before a risky rollout.
+After CI passes for a push to `main`, Actions builds and publishes `ghcr.io/<owner>/<repo>:<version>`. It does not create Git tags or GitHub Releases. The image records the source commit in its OCI revision label and ships the same files generated locally by `make changelog`, under `/app/.artifacts/release/`. A rerun can republish the same container tag, so deploy by digest when the exact image matters. The pipeline publishes an image, not a deployment; coordinate API changes with affected site owners and document migration, smoke checks, and rollback before a risky rollout.
 
 To look up a version, run `make changelog` and open `.artifacts/release/versions.tsv`. It lists the 12-character SHA, full SHA, and CalVer for every first-parent commit, including commits that have no changelog note. Use the full SHA if a short prefix is ambiguous. This is a reproducible version index, not a record of which images were published or deployed.
 
 ## GitHub repository setup
 
-Use `main` as the default branch of [mit-esl/synthos](https://github.com/mit-esl/synthos). Enable squash merges only, choose **Pull request title and description** as the default squash message, and auto-delete merged branches. Configure two [rulesets for `main`](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) after CI checks are available:
+Use `main` as the default branch. Enable squash merges only, choose **Pull request title and description** as the default squash message, and auto-delete merged branches. Configure two [rulesets for `main`](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) after CI checks are available:
 
 1. **Always required:** Require a PR, passing **Commit message**, **Backend (PostgreSQL)**, and **Docs** checks, and resolved review conversations. Block force pushes and branch deletion. Do not grant maintainers bypass on this ruleset.
 2. **Maintainer approval:** Add a `.github/CODEOWNERS` rule covering `*` with the actual GitHub maintainer team, which must have write access. Require a Code Owner review. Give only that team **For pull requests only** bypass on this second ruleset so it can self-merge without disabling the checks.

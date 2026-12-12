@@ -11,6 +11,7 @@ nav = [
   { "Sources and migration" = "source-findings.md" },
   { "Backend development" = "backend-development.md" },
   { "Development process" = "development-process.md" },
+  { "Issues and labels" = "issue-triage.md" },
 ]
 
 [project.theme]
