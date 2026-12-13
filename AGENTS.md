@@ -12,7 +12,9 @@ This repository contains the shared Django backend and its Zensical documentatio
 - When opening a PR (including a draft), assign it to the user opening it and copy the primary issue’s milestone if present. Otherwise leave the milestone unset. Verify both on GitHub; ask before overwriting conflicting metadata or guessing which issue is primary.
 - Non-maintainer PRs need maintainer approval. Maintainers may merge their own PRs once the required checks pass and review conversations are resolved. Use GitHub squash merges only; never fast-forward or rebase-merge to `main`.
 - Commit coherent, tested changes locally as you work. Verify the issue branch and review the staged diff first.
-- Push only after confirming that the matching issue branch on `origin` is the head of an open GitHub pull request (including a draft). Check before every push. If no PR is open or its status cannot be verified, keep commits local. Never push directly to `main` or force-push. If the upstream differs or a push is rejected, stop and ask.
+- **Initial push:** Explicit authorization to open a PR (including a draft) also authorizes the initial push of its issue branch to `origin`. Verify the branch does not already exist on `origin`, push it under the same name, then open the PR. If PR creation fails, report the failure and retry PR creation without pushing again.
+- **Subsequent pushes:** Before each push, verify that the matching branch on `origin` is the head of an open GitHub PR (including a draft). If no PR is open or its status cannot be verified, keep commits local.
+- Never push directly to `main` or force-push. If the upstream differs or a push is rejected, stop and ask.
 - Opening issues or PRs, merging, tagging, releasing, and changing repository settings still require explicit authorization.
 
 ## Backend conventions
